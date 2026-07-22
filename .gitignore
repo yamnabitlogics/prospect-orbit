@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+prisma/dev.db
+prisma/dev.db-journal
+.env
+.env.local
+*.log
+.DS_Store
+backend/
+frontend/
+docker-compose.yml

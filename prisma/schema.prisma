@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PipelineStage {
+  NEW
+  QUALIFIED
+  CONTACTED
+  MEETING
+  PROPOSAL
+  WON
+  LOST
+}
+
+model Company {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  industry      String?
+  website       String?
+  location      String?
+  employeeCount String?
+  painPoints    String?
+  aiSummary     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  leads         Lead[]
+}
+
+model Lead {
+  id            String        @id @default(cuid())
+  firstName     String
+  lastName      String
+  title         String?
+  email         String?
+  linkedinUrl   String?
+  leadScore     Int           @default(0)
+  buyingSignals String?
+  notes         String?
+  pipelineStage PipelineStage @default(NEW)
+  companyId     String
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  emails        Email[]
+  activities    Activity[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([pipelineStage])
+  @@index([leadScore])
+}
+
+model Email {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  subject   String
+  body      String
+  type      String   @default("cold")
+  cta       String?
+  createdAt DateTime @default(now())
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  leadId      String?
+  lead        Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  type        String
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+}
