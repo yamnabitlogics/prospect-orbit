@@ -1,0 +1,25 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: file:/app/data/dev.db
+      JWT_SECRET: docker-dev-secret
+      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+      CORS_ORIGIN: http://localhost:4200
+      BROWSER_HEADLESS: "true"
+    volumes:
+      - ./backend/data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+  web:
+    build: ./angular-ui
+    ports:
+      - "4200:80"
+    depends_on:
+      api:
+        condition: service_healthy

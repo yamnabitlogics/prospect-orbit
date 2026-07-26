@@ -1,81 +1,63 @@
-# AI Sales Navigator Assistant (Demo)
+# Prospect Orbit — AI Sales Assistant
 
-A lightweight demo sales platform inspired by LinkedIn Sales Navigator, enhanced with AI-powered lead research, scoring, and outreach generation.
+Enterprise AI Sales Assistant aligned to the provided SRS (Weeks 1–6).
 
-**No Docker. No PostgreSQL. No auth. Just SQLite.**
+## Stack
+
+- **Backend:** Node.js, TypeScript, Fastify, Playwright, Prisma, OpenAI-compatible LLM
+- **Frontend:** Angular 19+ (Signals/RxJS), dashboard modules per SRS
+- **Database:** SQLite (dev) / PostgreSQL (prod)
+- **Ops:** Docker Compose, health checks, deployment guide, API docs, tests
 
 ## Quick Start
 
+**1. API** (terminal 1):
+
 ```bash
+cd backend
+cp .env.example .env
 npm install
-npx prisma db push
-npm run db:seed    # optional — loads 50 companies + 100 leads
+npm run db:push
+npm run db:seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+**2. Angular dashboard** (terminal 2) — typed client, auth, toasts, and SRS modules (tasks, leads, companies, exports, settings, logs, health):
 
-## Features
-
-- **Dashboard** — KPIs, pipeline chart, recent activity
-- **Leads** — Searchable, sortable, filterable table with lead scores
-- **Lead Details** — Company info, pain points, buying signals, AI summary, notes
-- **Import** — One-click "Load Demo Sales Navigator Data" (~40 leads)
-- **Email Generator** — Cold email, follow-up, CTA with copy buttons
-- **Pipeline** — Drag-and-drop Kanban board (7 stages)
-- **Global Search** — Search leads and companies from the header
-- **AI Features** — Uses OpenAI if `OPENAI_API_KEY` is set, otherwise returns realistic mock responses
-
-## Tech Stack
-
-- Next.js 15 (App Router)
-- TypeScript
-- Tailwind CSS + shadcn/ui-style components
-- Prisma + SQLite
-- React Hook Form + Zod (ready for forms)
-- Framer Motion + Recharts
-- OpenAI API (optional)
-
-## Database Models
-
-| Model | Description |
-|-------|-------------|
-| Company | Company profiles with industry, pain points, AI summary |
-| Lead | Contacts with scores, buying signals, pipeline stage |
-| Email | Generated email history |
-| Activity | Activity timeline |
-| PipelineStage | Enum: NEW → WON/LOST |
-
-## Optional: OpenAI
-
-Add your key to `.env`:
-
-```
-OPENAI_API_KEY=sk-your-key-here
+```bash
+cd angular-ui
+npm install
+npm start
 ```
 
-Without it, the app uses built-in mock AI responses — perfect for demos.
+- API: `http://localhost:4000`
+- UI: `http://localhost:4200`
+- Login: `admin@sales.local` / `admin12345`
 
-## Project Structure
+From the repo root you can also run `npm run dev:web` (after `npm install` at root).
 
-```
-app/           # Next.js pages and API routes
-components/    # UI components and layout
-lib/           # Prisma client, AI service, utilities, demo data
-prisma/        # Schema, seed script, SQLite database
-types/         # TypeScript types
-hooks/         # Custom React hooks (extend as needed)
-```
+## SRS Milestones (Completed Baseline)
 
-## Scripts
+| Week | Delivered |
+|------|-----------|
+| 1 Foundation | Monorepo, auth, DB schema, API skeleton |
+| 2 Browser orchestration | Persistent profile, login detect, reuse, recovery, session APIs |
+| 3 Extraction + AI | Search/authorized extraction, company profile, scoring, summaries, duplicates |
+| 4 Dashboard + exports | Angular modules, CSV/JSON/Excel/CRM export, reports |
+| 5 Testing + optimization | Vitest suite, scheduler, queue abstraction, notifications, RBAC |
+| 6 Production deployment | Docker, health checks, deployment guide, acceptance checklist |
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Production build |
-| `npx prisma db push` | Sync database schema |
-| `npm run db:seed` | Seed 50 companies + 100 leads |
+## Key Functional Coverage
 
-## License
+- FR-01..FR-30 implemented at baseline level (see `docs/API.md`)
+- AI agents: planner, research, company analysis, scoring, summary, report, memory, workflow coordinator
+- Error handling: browser crash, timeout, missing session, AI failures, DB errors, screenshot on failure
 
-MIT — Demo project for educational purposes.
+## Docs
+
+- API: `docs/API.md`
+- Deployment: `docs/DEPLOYMENT.md`
+
+## Legacy Apps
+
+- `app/` and `frontend/` contain earlier Next.js demos and are not part of the SRS runtime path.

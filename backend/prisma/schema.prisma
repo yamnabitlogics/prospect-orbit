@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  REP
+}
+
+enum TaskStatus {
+  PENDING
+  RUNNING
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum TaskType {
+  SEARCH
+  COMPANY_PROFILE
+  LEAD_ENRICH
+  EXPORT
+  REPORT
+}
+
+enum BrowserSessionStatus {
+  STOPPED
+  STARTING
+  AWAITING_LOGIN
+  READY
+  ERROR
+}
+
+enum ExportFormat {
+  CSV
+  JSON
+  EXCEL
+  CRM
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(REP)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tasks        Task[]
+  sessions     BrowserSession[]
+  logs         AuditLog[]
+  settings     Setting[]
+  notifications Notification[]
+}
+
+model BrowserSession {
+  id              String               @id @default(cuid())
+  userId          String
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          BrowserSessionStatus @default(STOPPED)
+  profilePath     String
+  lastUrl         String?
+  loginDetectedAt DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  tasks           Task[]
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  browserSessionId String?
+  browserSession  BrowserSession? @relation(fields: [browserSessionId], references: [id], onDelete: SetNull)
+  type            TaskType
+  status          TaskStatus @default(PENDING)
+  title           String
+  payload         String     @default("{}")
+  result          String?
+  errorMessage    String?
+  screenshotPath  String?
+  retryCount      Int        @default(0)
+  maxRetries      Int        @default(3)
+  requiresApproval Boolean   @default(false)
+  approvedAt      DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  logs            AuditLog[]
+}
+
+model Company {
+  id            String   @id @default(cuid())
+  externalId    String?
+  name          String
+  website       String?
+  industry      String?
+  location      String?
+  employeeCount String?
+  description   String?
+  aiSummary     String?
+  profileJson   String?
+  sourceUrl     String?
+  fingerprint   String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  leads         Lead[]
+}
+
+model Lead {
+  id              String   @id @default(cuid())
+  companyId       String?
+  company         Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  firstName       String?
+  lastName        String?
+  title           String?
+  email           String?
+  linkedinUrl     String?
+  opportunityScore Int     @default(0)
+  aiSummary       String?
+  signalsJson     String?
+  sourceUrl       String?
+  fingerprint     String?  @unique
+  duplicateOfId   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  title       String
+  type        String
+  contentJson String
+  createdAt   DateTime @default(now())
+}
+
+model Export {
+  id        String       @id @default(cuid())
+  format    ExportFormat
+  filePath  String
+  rowCount  Int          @default(0)
+  metaJson  String?
+  createdAt DateTime     @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  level     String   @default("info")
+  action    String
+  message   String
+  metaJson  String?
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  valueEnc  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, key])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
